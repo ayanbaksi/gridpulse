@@ -1,0 +1,27 @@
+{
+  "data": {
+    "regionid": 13,
+    "dnoregion": "UKPN London",
+    "shortname": "London",
+    "data": [
+      {
+        "from": "2026-12-16T09:00Z",
+        "to": "2026-12-16T09:30Z",
+        "intensity": { "forecast": 205, "index": "high" },
+        "generationmix": [{ "fuel": "gas", "perc": 51.2 }, { "fuel": "wind", "perc": 18.4 }, { "fuel": "imports", "perc": 21 }, { "fuel": "nuclear", "perc": 9.4 }]
+      },
+      {
+        "from": "2026-12-16T09:30Z",
+        "to": "2026-12-16T10:00Z",
+        "intensity": { "forecast": 190, "index": "moderate" },
+        "generationmix": [{ "fuel": "gas", "perc": 47 }, { "fuel": "wind", "perc": 22.6 }, { "fuel": "imports", "perc": 21 }, { "fuel": "nuclear", "perc": 9.4 }]
+      },
+      {
+        "from": "2026-12-16T10:00Z",
+        "to": "2026-12-16T10:30Z",
+        "intensity": { "forecast": 142, "index": "moderate" },
+        "generationmix": [{ "fuel": "gas", "perc": 35 }, { "fuel": "wind", "perc": 34.6 }, { "fuel": "imports", "perc": 21 }, { "fuel": "nuclear", "perc": 9.4 }]
+      }
+    ]
+  }
+}

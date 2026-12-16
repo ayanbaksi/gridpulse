@@ -1,0 +1,9 @@
+{
+  "name": "gridpulse-wait",
+  "version": "1.0.0",
+  "description": "Wait for a green window on the GB grid before running something, using the GridPulse API.",
+  "type": "module",
+  "bin": { "gridpulse-wait": "./gridpulse-wait.mjs" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

@@ -1,0 +1,17 @@
+{
+  "data": {
+    "from": "2026-12-16T09:00Z",
+    "to": "2026-12-16T09:30Z",
+    "generationmix": [
+      { "fuel": "biomass", "perc": 6.1 },
+      { "fuel": "coal", "perc": 0 },
+      { "fuel": "imports", "perc": 14.2 },
+      { "fuel": "gas", "perc": 38.4 },
+      { "fuel": "nuclear", "perc": 13.9 },
+      { "fuel": "other", "perc": 0.4 },
+      { "fuel": "hydro", "perc": 1.3 },
+      { "fuel": "solar", "perc": 2.7 },
+      { "fuel": "wind", "perc": 23 }
+    ]
+  }
+}

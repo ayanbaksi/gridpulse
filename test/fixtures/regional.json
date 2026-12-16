@@ -1,0 +1,856 @@
+{
+  "data": [
+    {
+      "from": "2026-12-16T09:00Z",
+      "to": "2026-12-16T09:30Z",
+      "regions": [
+        {
+          "regionid": 1,
+          "dnoregion": "Scottish Hydro Electric Power Distribution",
+          "shortname": "North Scotland",
+          "intensity": {
+            "forecast": 12,
+            "index": "very low"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 3
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 63
+            }
+          ]
+        },
+        {
+          "regionid": 2,
+          "dnoregion": "SP Distribution",
+          "shortname": "South Scotland",
+          "intensity": {
+            "forecast": 48,
+            "index": "low"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 12
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 54
+            }
+          ]
+        },
+        {
+          "regionid": 3,
+          "dnoregion": "Electricity North West",
+          "shortname": "North West England",
+          "intensity": {
+            "forecast": 96,
+            "index": "low"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 24
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 42
+            }
+          ]
+        },
+        {
+          "regionid": 4,
+          "dnoregion": "NPG North East",
+          "shortname": "North East England",
+          "intensity": {
+            "forecast": 140,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 35
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 31
+            }
+          ]
+        },
+        {
+          "regionid": 5,
+          "dnoregion": "NPG Yorkshire",
+          "shortname": "Yorkshire",
+          "intensity": {
+            "forecast": 150,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 38
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 28
+            }
+          ]
+        },
+        {
+          "regionid": 6,
+          "dnoregion": "SP Manweb",
+          "shortname": "North Wales & Merseyside",
+          "intensity": {
+            "forecast": 98,
+            "index": "low"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 25
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 41
+            }
+          ]
+        },
+        {
+          "regionid": 7,
+          "dnoregion": "WPD South Wales",
+          "shortname": "South Wales",
+          "intensity": {
+            "forecast": 251,
+            "index": "high"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 63
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 3
+            }
+          ]
+        },
+        {
+          "regionid": 8,
+          "dnoregion": "WPD West Midlands",
+          "shortname": "West Midlands",
+          "intensity": {
+            "forecast": 188,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 47
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 19
+            }
+          ]
+        },
+        {
+          "regionid": 9,
+          "dnoregion": "WPD East Midlands",
+          "shortname": "East Midlands",
+          "intensity": {
+            "forecast": 196,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 49
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 17
+            }
+          ]
+        },
+        {
+          "regionid": 10,
+          "dnoregion": "UKPN East",
+          "shortname": "East England",
+          "intensity": {
+            "forecast": 132,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 33
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 33
+            }
+          ]
+        },
+        {
+          "regionid": 11,
+          "dnoregion": "WPD South West",
+          "shortname": "South West England",
+          "intensity": {
+            "forecast": 121,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 30
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 36
+            }
+          ]
+        },
+        {
+          "regionid": 12,
+          "dnoregion": "SSE South",
+          "shortname": "South England",
+          "intensity": {
+            "forecast": 164,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 41
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 25
+            }
+          ]
+        },
+        {
+          "regionid": 13,
+          "dnoregion": "UKPN London",
+          "shortname": "London",
+          "intensity": {
+            "forecast": 205,
+            "index": "high"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 51
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 15
+            }
+          ]
+        },
+        {
+          "regionid": 14,
+          "dnoregion": "UKPN South East",
+          "shortname": "South East England",
+          "intensity": {
+            "forecast": 170,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 43
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 23
+            }
+          ]
+        },
+        {
+          "regionid": 15,
+          "dnoregion": "England",
+          "shortname": "England",
+          "intensity": {
+            "forecast": 9,
+            "index": "very low"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 2
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 64
+            }
+          ]
+        },
+        {
+          "regionid": 16,
+          "dnoregion": "Scotland",
+          "shortname": "Scotland",
+          "intensity": {
+            "forecast": 30,
+            "index": "very low"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 8
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 58
+            }
+          ]
+        },
+        {
+          "regionid": 17,
+          "dnoregion": "Wales",
+          "shortname": "Wales",
+          "intensity": {
+            "forecast": 155,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 39
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 27
+            }
+          ]
+        },
+        {
+          "regionid": 18,
+          "dnoregion": "GB",
+          "shortname": "GB",
+          "intensity": {
+            "forecast": 166,
+            "index": "moderate"
+          },
+          "generationmix": [
+            {
+              "fuel": "biomass",
+              "perc": 5
+            },
+            {
+              "fuel": "coal",
+              "perc": 0
+            },
+            {
+              "fuel": "imports",
+              "perc": 10
+            },
+            {
+              "fuel": "gas",
+              "perc": 42
+            },
+            {
+              "fuel": "nuclear",
+              "perc": 15
+            },
+            {
+              "fuel": "other",
+              "perc": 0
+            },
+            {
+              "fuel": "hydro",
+              "perc": 1
+            },
+            {
+              "fuel": "solar",
+              "perc": 3
+            },
+            {
+              "fuel": "wind",
+              "perc": 24
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

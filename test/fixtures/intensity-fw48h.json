@@ -1,0 +1,12 @@
+{
+  "data": [
+    { "from": "2026-12-16T09:00Z", "to": "2026-12-16T09:30Z", "intensity": { "forecast": 186, "actual": 179, "index": "moderate" } },
+    { "from": "2026-12-16T09:30Z", "to": "2026-12-16T10:00Z", "intensity": { "forecast": 172, "actual": null, "index": "moderate" } },
+    { "from": "2026-12-16T10:00Z", "to": "2026-12-16T10:30Z", "intensity": { "forecast": 151, "actual": null, "index": "moderate" } },
+    { "from": "2026-12-16T10:30Z", "to": "2026-12-16T11:00Z", "intensity": { "forecast": 118, "actual": null, "index": "low" } },
+    { "from": "2026-12-16T11:00Z", "to": "2026-12-16T11:30Z", "intensity": { "forecast": 96, "actual": null, "index": "low" } },
+    { "from": "2026-12-16T11:30Z", "to": "2026-12-16T12:00Z", "intensity": { "forecast": 102, "actual": null, "index": "low" } },
+    { "from": "2026-12-16T12:00Z", "to": "2026-12-16T12:30Z", "intensity": { "forecast": 131, "actual": null, "index": "moderate" } },
+    { "from": "2026-12-16T12:30Z", "to": "2026-12-16T13:00Z", "intensity": { "forecast": 205, "actual": null, "index": "high" } }
+  ]
+}

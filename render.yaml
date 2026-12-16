@@ -1,0 +1,36 @@
+# One-click deploy on Render's free plan: https://render.com/docs/blueprint-spec
+#
+# Live mode: reads the real National Grid ESO Carbon Intensity API. If that feed is
+# unreachable, GridPulse falls back to its simulator and says so on every page.
+#
+# The free plan has no persistent disk, so workspaces, jobs and history reset when the
+# service restarts. Generate VAPID keys once (npx web-push generate-vapid-keys) and set
+# them here so browser push subscriptions survive restarts.
+#
+# Want the demo instead? Set DEMO to "1": simulated grid on a fast clock, 30 days of
+# backfilled history, sample jobs and a webhook log (workspace key "demo").
+services:
+  - type: web
+    name: gridpulse
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: DATA_SOURCE
+        value: uk
+      - key: DEMO
+        value: "0"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_FILE
+        value: data/gridpulse.db
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false

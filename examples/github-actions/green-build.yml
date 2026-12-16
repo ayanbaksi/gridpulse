@@ -1,0 +1,44 @@
+# Copy into .github/workflows/ in your own repo. Runs nightly, waits (up to 6 hours) for the
+# greenest hour on the GB grid, then runs the heavy job. Store your GridPulse API key as the
+# repository secret GRIDPULSE_KEY and your server URL as the variable GRIDPULSE_URL.
+name: Green nightly build
+
+on:
+  schedule:
+    - cron: '0 20 * * *' # 20:00 UTC; the job picks the greenest hour before 02:00
+  workflow_dispatch:
+
+jobs:
+  wait-for-green:
+    runs-on: ubuntu-latest
+    timeout-minutes: 380
+    outputs:
+      window: ${{ steps.wait.outputs.window }}
+    steps:
+      - name: Wait for the greenest hour
+        id: wait
+        env:
+          GRIDPULSE_URL: ${{ vars.GRIDPULSE_URL }}
+          GRIDPULSE_KEY: ${{ secrets.GRIDPULSE_KEY }}
+        run: |
+          set -euo pipefail
+          plan=$(curl -fsS -H "Authorization: Bearer $GRIDPULSE_KEY" \
+            "$GRIDPULSE_URL/api/v1/best-window?hours=1&within=6&region=gb") || { echo "GridPulse unreachable, running now"; exit 0; }
+          wait=$(echo "$plan" | jq '.data.waitMinutes')
+          echo "window=$(echo "$plan" | jq -c '.data.window')" >> "$GITHUB_OUTPUT"
+          echo "Greenest hour: $(echo "$plan" | jq -r '.data.window.from') (~$(echo "$plan" | jq '.data.window.average') g/kWh, $(echo "$plan" | jq '.data.savingPercent')% below now)"
+          echo "Sleeping $wait minutes"
+          sleep $(( wait * 60 ))
+
+  heavy-job:
+    needs: wait-for-green
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e --if-present
+      - run: npm run build

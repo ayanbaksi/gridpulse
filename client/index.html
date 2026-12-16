@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="GridPulse: how clean Great Britain's electricity is now and over the next 48 hours, and the best time to run your EV charge, washing machine or CI build." />
+    <meta name="theme-color" content="#0b1013" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <title>GridPulse</title>
+    <script>
+      try {
+        var t = localStorage.getItem('gridpulse:theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>GridPulse needs JavaScript for its live charts. The data is also available from /api/v1.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

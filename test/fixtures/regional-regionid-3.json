@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "regionid": 3,
+      "dnoregion": "Electricity North West",
+      "shortname": "North West England",
+      "data": [
+        {
+          "from": "2026-12-16T09:00Z",
+          "to": "2026-12-16T09:30Z",
+          "intensity": { "forecast": 48, "index": "low" },
+          "generationmix": [{ "fuel": "wind", "perc": 61.5 }, { "fuel": "nuclear", "perc": 24 }, { "fuel": "gas", "perc": 10.1 }, { "fuel": "solar", "perc": 4.4 }]
+        }
+      ]
+    }
+  ]
+}
