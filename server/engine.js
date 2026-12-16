@@ -17,6 +17,11 @@ const ALERT_TEXT = {
   }),
 };
 
+// Key-order-insensitive JSON equality: a JSONB column hands objects back with its own key order.
+const canonical = (v) =>
+  JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : x));
+const sameJson = (a, b) => canonical(a) === canonical(b);
+
 export function createEngine({ store, getSnapshot, clock, notifier, dispatcher, emitToWorkspace = () => {}, logger = console }) {
   let running = null;
 
@@ -75,7 +80,7 @@ export function createEngine({ store, getSnapshot, clock, notifier, dispatcher, 
       if (!region) continue;
       const { state, event } = evaluateTrigger(alert, region, alert.state ?? {}, now);
       const patch = {};
-      if (JSON.stringify(state) !== JSON.stringify(alert.state)) patch.state = state;
+      if (!sameJson(state, alert.state)) patch.state = state;
       if (event) {
         patch.lastFiredAt = now;
         patch.fireCount = alert.fireCount + 1;
@@ -100,7 +105,7 @@ export function createEngine({ store, getSnapshot, clock, notifier, dispatcher, 
         states[type] = state;
         if (event) fired.push(event);
       }
-      if (JSON.stringify(states) !== JSON.stringify(hook.state)) await store.updateWebhook(hook.id, { state: states });
+      if (!sameJson(states, hook.state)) await store.updateWebhook(hook.id, { state: states });
       for (const event of fired) {
         await dispatcher.send(hook, event.type, { region: regionRef(hook.regionId), simulated: Boolean(snapshot.simulated), ...event.data });
       }
@@ -126,11 +131,25 @@ export function createEngine({ store, getSnapshot, clock, notifier, dispatcher, 
     }
   }
 
+  // A call made while a pass is running gets one follow-up pass (shared by every such call), so
+  // it always sees state from after it was made. With an async database the pass in flight may
+  // have read the clock and the jobs before the caller's change.
+  let again = null;
+  function schedule() {
+    if (running) {
+      const next = () => {
+        again = null;
+        return schedule();
+      };
+      again ??= running.then(next, next);
+      return again;
+    }
+    running = run().finally(() => (running = null));
+    return running;
+  }
+
   return {
-    /** One pass. Overlapping calls share the pass in flight. */
-    run() {
-      if (!running) running = run().finally(() => (running = null));
-      return running;
-    },
+    /** One pass. Calls during a pass share a single follow-up pass. */
+    run: schedule,
   };
 }

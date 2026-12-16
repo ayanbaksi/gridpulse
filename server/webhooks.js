@@ -62,6 +62,8 @@ export function createWebhookDispatcher({
   logger = console,
 }) {
   const maxAttempts = retryDelaysMs.length + 1;
+  // In clock time: the demo clock runs `speed` times faster than the request timeout.
+  const leaseMs = () => (timeoutMs + 30_000) * (clock.speed ?? 1);
   const inFlight = new Set();
 
   function buildEvent(webhook, type, data, now) {
@@ -136,9 +138,13 @@ export function createWebhookDispatcher({
       });
       return attempt(delivery, webhook);
     },
-    /** Retry every delivery whose back-off has passed. */
+    /**
+     * Retry every delivery whose back-off has passed. Due deliveries are claimed atomically
+     * (with a lease longer than one attempt), so two server processes sharing a database never
+     * send the same retry twice.
+     */
     async processDue() {
-      const due = await store.listDueDeliveries(clock.now());
+      const due = await store.claimDueDeliveries(clock.now(), { leaseMs: leaseMs() });
       const results = [];
       for (const d of due) {
         const hook = await store.getWebhook(d.webhookId);

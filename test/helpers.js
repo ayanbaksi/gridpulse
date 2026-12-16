@@ -1,5 +1,5 @@
 import { io as connect } from 'socket.io-client';
-import { createSqliteStore } from '../server/store/sqlite.js';
+import { ENGINES } from './engines.js';
 import { createApp } from '../server/app.js';
 import { createSimulatedProvider } from '../server/providers/simulated.js';
 import { HALF_HOUR } from '../shared/intensity.js';
@@ -77,9 +77,9 @@ export function staticProvider(valueAt = () => 200, { name = 'static', simulated
 
 const generous = { windowMs: 60_000, max: 10_000 };
 
-/** A real server on a random port with an in-memory store and a hand-driven clock. */
-export async function startServer({ provider = createSimulatedProvider({ seed: 7 }), fallback = null, clock = manualClock(), limits = {}, webPush = fakeWebPush(), webhookFetch = fakeWebhookFetch(), webhookRetryDelaysMs, config = {} } = {}) {
-  const store = createSqliteStore(':memory:');
+/** A real server on a random port with a fresh store (in-memory SQLite by default) and a hand-driven clock. */
+export async function startServer({ engine = ENGINES[0], provider = createSimulatedProvider({ seed: 7 }), fallback = null, clock = manualClock(), limits = {}, webPush = fakeWebPush(), webhookFetch = fakeWebhookFetch(), webhookRetryDelaysMs, config = {} } = {}) {
+  const store = await engine.createStore();
   const created = createApp({
     store,
     provider,

@@ -10,6 +10,8 @@ export function readConfig(env = process.env) {
   return {
     port: int(env.PORT, 3000),
     databaseFile: env.DATABASE_FILE || 'data/gridpulse.db',
+    // Set → PostgreSQL (see server/store/index.js); unset → SQLite at databaseFile.
+    databaseUrl: env.DATABASE_URL || undefined,
     demo,
     demoSpeed,
     dataSource,

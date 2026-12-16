@@ -1,4 +1,4 @@
-import { createSqliteStore } from './store/sqlite.js';
+import { openStore } from './store/index.js';
 import { createApp } from './app.js';
 import { readConfig } from './config.js';
 import { createUkCarbonProvider } from './providers/ukCarbon.js';
@@ -7,7 +7,7 @@ import { createDemoClock, realClock } from './clock.js';
 import { DEMO_KEY, backfillHistory, demoWebhookFetch, seedDemo, startDemoBot } from './demo/index.js';
 
 const config = readConfig();
-const store = createSqliteStore(config.databaseFile);
+const store = await openStore(config);
 const clock = config.demo ? createDemoClock({ speed: config.demoSpeed }) : realClock;
 const simulated = createSimulatedProvider({ seed: config.simSeed });
 const provider = config.dataSource === 'uk' ? createUkCarbonProvider({ baseUrl: config.ukApiUrl }) : simulated;

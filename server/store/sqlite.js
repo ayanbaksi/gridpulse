@@ -4,6 +4,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { SQL_TABLE, TABLES } from './fields.js';
 
 const SCHEMA = `
 PRAGMA journal_mode = WAL;
@@ -139,38 +140,6 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
 CREATE INDEX IF NOT EXISTS push_ws ON push_subscriptions (workspace_id);
 `;
 
-// field → [column, kind]. kind: t text, i integer, r real, b boolean, j json
-const TABLES = {
-  workspaces: { id: ['id', 't'], keyHash: ['key_hash', 't'], name: ['name', 't'], isDemo: ['is_demo', 'b'], createdAt: ['created_at', 'i'] },
-  jobs: {
-    id: ['id', 't'], workspaceId: ['workspace_id', 't'], name: ['name', 't'], preset: ['preset', 't'], regionId: ['region_id', 'i'],
-    durationMin: ['duration_min', 'i'], deadline: ['deadline', 'i'], kwh: ['kwh', 'r'], status: ['status', 't'],
-    slotStart: ['slot_start', 'i'], slotEnd: ['slot_end', 'i'], slotAvg: ['slot_avg', 'r'], baselineAvg: ['baseline_avg', 'r'],
-    savedG: ['saved_g', 'r'], revisions: ['revisions', 'i'], history: ['history_json', 'j'], createdAt: ['created_at', 'i'],
-    updatedAt: ['updated_at', 'i'], dueAt: ['due_at', 'i'], doneAt: ['done_at', 'i'],
-  },
-  alerts: {
-    id: ['id', 't'], workspaceId: ['workspace_id', 't'], type: ['type', 't'], regionId: ['region_id', 'i'], threshold: ['threshold', 'r'],
-    windowHours: ['window_hours', 'r'], enabled: ['enabled', 'b'], state: ['state_json', 'j'], lastFiredAt: ['last_fired_at', 'i'],
-    fireCount: ['fire_count', 'i'], createdAt: ['created_at', 'i'],
-  },
-  apiKeys: {
-    id: ['id', 't'], workspaceId: ['workspace_id', 't'], name: ['name', 't'], prefix: ['prefix', 't'], keyHash: ['key_hash', 't'],
-    createdAt: ['created_at', 'i'], lastUsedAt: ['last_used_at', 'i'], useCount: ['use_count', 'i'], revokedAt: ['revoked_at', 'i'],
-  },
-  webhooks: {
-    id: ['id', 't'], workspaceId: ['workspace_id', 't'], url: ['url', 't'], events: ['events_json', 'j'], regionId: ['region_id', 'i'],
-    threshold: ['threshold', 'r'], windowHours: ['window_hours', 'r'], secret: ['secret', 't'], enabled: ['enabled', 'b'],
-    state: ['state_json', 'j'], createdAt: ['created_at', 'i'],
-  },
-  deliveries: {
-    id: ['id', 't'], webhookId: ['webhook_id', 't'], workspaceId: ['workspace_id', 't'], event: ['event', 't'], payload: ['payload', 'j'],
-    status: ['status', 't'], attempts: ['attempts', 'i'], responseStatus: ['response_status', 'i'], error: ['error', 't'],
-    durationMs: ['duration_ms', 'i'], nextAttemptAt: ['next_attempt_at', 'i'], createdAt: ['created_at', 'i'], updatedAt: ['updated_at', 'i'],
-  },
-};
-const SQL_TABLE = { workspaces: 'workspaces', jobs: 'jobs', alerts: 'alerts', apiKeys: 'api_keys', webhooks: 'webhooks', deliveries: 'webhook_deliveries' };
-
 function toRow(table, obj) {
   const cols = TABLES[table];
   const out = {};
@@ -226,6 +195,8 @@ export function createSqliteStore(file = ':memory:') {
   });
 
   return {
+    engine: 'sqlite',
+
     // ---- settings ----
     async getSetting(key) {
       const row = stmt('SELECT value FROM settings WHERE key = ?').get(key);
@@ -233,6 +204,11 @@ export function createSqliteStore(file = ':memory:') {
     },
     async setSetting(key, value) {
       stmt('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, JSON.stringify(value));
+    },
+    /** Store `value` only if `key` has none yet; returns whichever value is stored (first writer wins). */
+    async setSettingIfAbsent(key, value) {
+      stmt('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING').run(key, JSON.stringify(value));
+      return JSON.parse(stmt('SELECT value FROM settings WHERE key = ?').get(key).value);
     },
 
     // ---- readings (history) ----
@@ -385,6 +361,24 @@ export function createSqliteStore(file = ':memory:') {
     },
     async listDueDeliveries(now, limit = 50) {
       return all('deliveries', "SELECT * FROM webhook_deliveries WHERE status = 'retrying' AND next_attempt_at <= ? ORDER BY next_attempt_at LIMIT ?", now, limit);
+    },
+    /**
+     * Claim due retries for sending: each due delivery's next_attempt_at moves to `now + leaseMs`
+     * in the same write transaction that finds it, so a second process (sharing the file) can't
+     * claim it too. If the claimer dies mid-send, the lease runs out and the retry is due again.
+     */
+    async claimDueDeliveries(now, { leaseMs = 60_000, limit = 50 } = {}) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const rows = stmt("SELECT * FROM webhook_deliveries WHERE status = 'retrying' AND next_attempt_at <= ? ORDER BY next_attempt_at, id LIMIT ?").all(now, limit);
+        const lease = stmt('UPDATE webhook_deliveries SET next_attempt_at = ? WHERE id = ?');
+        for (const r of rows) lease.run(now + leaseMs, r.id);
+        db.exec('COMMIT');
+        return rows.map((r) => fromRow('deliveries', { ...r, next_attempt_at: now + leaseMs }));
+      } catch (err) {
+        db.exec('ROLLBACK');
+        throw err;
+      }
     },
 
     // ---- web push subscriptions ----

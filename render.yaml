@@ -3,8 +3,9 @@
 # Live mode: reads the real National Grid ESO Carbon Intensity API. If that feed is
 # unreachable, GridPulse falls back to its simulator and says so on every page.
 #
-# The free plan has no persistent disk, so workspaces, jobs and history reset when the
-# service restarts. Generate VAPID keys once (npx web-push generate-vapid-keys) and set
+# The free plan has no persistent disk, so with the default SQLite store workspaces, jobs and
+# history reset when the service restarts. Set DATABASE_URL to a free hosted Postgres to keep
+# them. Generate VAPID keys once (npx web-push generate-vapid-keys) and set
 # them here so browser push subscriptions survive restarts.
 #
 # Want the demo instead? Set DEMO to "1": simulated grid on a fast clock, 30 days of
@@ -30,6 +31,10 @@ services:
         value: "1"
       - key: DATABASE_FILE
         value: data/gridpulse.db
+      # Optional: a PostgreSQL connection string (Neon, Supabase, Render Postgres) so data
+      # survives restarts. Paste it in the Render dashboard; it never goes in this file.
+      - key: DATABASE_URL
+        sync: false
       - key: VAPID_PUBLIC_KEY
         sync: false
       - key: VAPID_PRIVATE_KEY

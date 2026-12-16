@@ -70,7 +70,7 @@ flowchart LR
   end
   ESO -->|provider: ukCarbon.js| P[Poller<br/>one per server, every 5 min,<br/>backoff on errors]
   SIM -->|provider: simulated.js| P
-  P -->|current reading per region| S[(Store<br/>node:sqlite)]
+  P -->|current reading per region| S[(Store<br/>SQLite or PostgreSQL)]
   P -->|snapshot changed| IO[Socket.IO]
   IO -->|overview, region state| B[Browsers]
   P -->|every poll| E[Engine]
@@ -91,7 +91,7 @@ flowchart LR
 - **Web Push.** VAPID keys come from the environment or are generated once and kept in the store. Subscriptions are per workspace; a subscription the push service reports as gone (404 or 410) is deleted.
 - **Webhooks.** Each delivery is a row in the store before the first attempt, so retries survive a restart. The body is signed as `X-GridPulse-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "t.body">`, with `X-GridPulse-Event` and `X-GridPulse-Delivery` alongside. Anything but a 2xx within 10 s is retried after 30 s, 2 min, 10 min and 1 h, then marked failed. URLs pointing at private or loopback addresses are refused unless `WEBHOOK_ALLOW_PRIVATE=1`.
 - **Workspaces instead of accounts.** The first visit creates a workspace and keeps its key in `localStorage`; the server stores only a hash. Jobs, alerts, API keys and webhooks belong to a workspace.
-- **Storage** goes through one async module, [`server/store/sqlite.js`](server/store/sqlite.js), on Node's built-in `node:sqlite`. Every method returns plain objects and every caller awaits, so a Postgres store can replace it without touching the rest; the interface is documented in [`server/store/README.md`](server/store/README.md).
+- **Storage** goes through one async interface with two implementations: [`server/store/sqlite.js`](server/store/sqlite.js) on Node's built-in `node:sqlite` (the default) and [`server/store/postgres.js`](server/store/postgres.js) on `pg` (when `DATABASE_URL` is set). Every method returns the same plain objects from either, and every caller awaits; the interface is documented in [`server/store/README.md`](server/store/README.md). See [Storage](#storage).
 
 ### The best-window algorithm
 
@@ -120,12 +120,31 @@ The **simulator** ([`server/providers/simulated.js`](server/providers/simulated.
 - **Savings are estimates.** They compare forecast intensity for two windows times the energy you entered. They are not measured at the plug, and they use average (not marginal) intensity, as the source does.
 - **No accounts.** A workspace lives in one browser's `localStorage`. Clear it and you lose access to that workspace's jobs and keys (they stay on the server until pruned). Fine for a household or a team box; not a multi-user product yet.
 - **Push needs a supported browser.** Web Push works in current Chrome, Edge and Firefox, and in Safari (on iPhone and iPad, once the site is added to the home screen). Without it you still get in-app toasts.
-- **One process.** The poller, engine and Socket.IO rooms live in one Node process. Scaling out would need a shared store and a Socket.IO adapter.
-- **Free hosting forgets.** On a host without a persistent disk the SQLite file is reset on restart.
+- **One process.** The poller, engine and Socket.IO rooms live in one Node process. With PostgreSQL the data is shared and webhook retries are claimed atomically, so two processes never send the same delivery, but live rooms would still need a Socket.IO adapter to scale out.
+- **Free hosting forgets with SQLite.** On a host without a persistent disk the SQLite file is reset on restart; set `DATABASE_URL` to a hosted Postgres to keep everything.
+
+## Storage
+
+GridPulse picks its database in one place ([`server/store/index.js`](server/store/index.js)) and says which at startup:
+
+- **SQLite (default).** With `DATABASE_URL` unset, everything lives in one file, `DATABASE_FILE` (`data/gridpulse.db`). Nothing to install; ideal for local use, the demo and a host with a persistent disk. The log says `Storage: SQLite`.
+- **PostgreSQL.** Set `DATABASE_URL` and the same data goes to Postgres instead. The log says `Storage: PostgreSQL` (the URL and password are never logged). Use this on free hosts without a disk, where the SQLite file would be wiped on every restart.
+
+On first start against an empty database the server creates its tables and indexes itself and records the step in a `schema_migrations` table, so restarts and later schema changes are safe; there is nothing to run by hand. Times are stored as epoch milliseconds (`BIGINT`), flags as `BOOLEAN` and rule state as `JSONB`; only SHA-256 hashes of workspace and API keys are stored. History writes are batched upserts, webhook retries are claimed with `FOR UPDATE SKIP LOCKED` so two server processes can't send the same one, and the history page, heatmap and CSV come out identical on either engine (a test checks this).
+
+**Getting a free Postgres.** Create a database with any of these (you make the account; GridPulse needs nothing else):
+
+- [Neon](https://neon.tech): create a project, then copy the connection string from *Connection details*.
+- [Supabase](https://supabase.com): create a project, then *Connect* → *Connection string* (the session pooler or direct URI).
+- [Render Postgres](https://render.com/docs/postgresql): *New* → *Postgres*, then copy the *Internal Database URL* if GridPulse runs on Render too, or the *External* one otherwise.
+
+The string looks like `postgres://user:password@host:5432/dbname?sslmode=require`. Paste it as `DATABASE_URL` in your host's environment settings (on Render: the service's *Environment* tab; the blueprint already lists the variable with `sync: false`). It contains a password, so never commit it, put it in `render.yaml`, or bake it into a Docker image; pass it at run time (`docker run -e DATABASE_URL=... gridpulse`).
+
+**SSL.** Hosted Postgres needs SSL. It is on when the URL has `?sslmode=require` (or `ssl=true`), or when `PGSSLMODE=require` is set; it is off otherwise, which suits a local server. With SSL on, the connection is encrypted but the server's certificate is not checked against a CA (`rejectUnauthorized: false`), because Neon, Supabase and Render use certificates Node can't verify without their CA bundle. Local Docker Postgres needs no SSL setting.
 
 ## Stack
 
-Node 22 (`node:sqlite`, `node:test`), Express 5, Socket.IO 4, `web-push`. React 19 with React Router 7, built by Vite. Charts are hand-written SVG and HTML, with no chart library. No database server, no ORM and no CSS framework.
+Node 22 (`node:sqlite`, `node:test`), Express 5, Socket.IO 4, `web-push`, and `pg` for optional PostgreSQL. React 19 with React Router 7, built by Vite. Charts are hand-written SVG and HTML, with no chart library. No ORM and no CSS framework; no database server unless you choose Postgres.
 
 ## Run it locally
 
@@ -143,7 +162,10 @@ For development with hot reload, run `npm run dev:server` and `npm run dev:clien
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `PORT` | `3000` | HTTP port |
-| `DATABASE_FILE` | `data/gridpulse.db` | SQLite file (created if missing) |
+| `DATABASE_URL` | unset | PostgreSQL connection string. Set → PostgreSQL; unset → SQLite. Keep it in your host's environment settings, never in the repo |
+| `DATABASE_FILE` | `data/gridpulse.db` | SQLite file (created if missing). Ignored when `DATABASE_URL` is set |
+| `PGSSLMODE` | unset | `require` turns on SSL for Postgres if the URL doesn't say (`?sslmode=require` in the URL does the same) |
+| `PG_POOL_MAX` | `10` | Most Postgres connections the server opens |
 | `DATA_SOURCE` | `uk` | `uk` for the Carbon Intensity API (falls back to simulated, with a banner, if it fails) or `simulated` |
 | `DEMO` | off | `1` for the demo: simulated data, fast clock, backfilled history, sample jobs and webhook log |
 | `DEMO_SPEED` | `60` | How many times faster than real time the demo clock runs |
@@ -223,7 +245,16 @@ Each key gets `API_RATE_LIMIT` requests per minute; responses carry `X-RateLimit
 npm test
 ```
 
-82 tests in 13 files, using `node:test` with an in-memory store, a hand-driven clock, a fake `web-push` and a fake webhook endpoint. Nothing touches the network.
+89 tests in 14 files, using `node:test` with an in-memory SQLite store, a hand-driven clock, a fake `web-push` and a fake webhook endpoint. Nothing touches the network.
+
+Every test that touches storage (store, API, v1, socket, engine, push, webhooks, poller, history, demo) runs once per available engine: SQLite always, and PostgreSQL too when `PG_TEST_URL` points at a server. Each Postgres test gets a fresh, randomly named `gridpulse_test_*` database that is dropped afterwards. With Postgres the suite is 136 tests, including Postgres-only ones for concurrency (20 parallel delivery claims, retries, API-key uses, notifications, VAPID inits and history upserts across two connection pools, none colliding), migrations running twice and in parallel, and SQLite/Postgres parity of the history, heatmap and CSV. To run them locally with Docker:
+
+```bash
+docker run --rm -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16
+PG_TEST_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres npm test
+```
+
+CI does the same with a `postgres:16` service, so every push runs both engines.
 
 - `providers.test.js` parses hand-written fixtures in the Carbon Intensity API's documented shapes (national, 48-hour forecast, generation, regional in both object and array forms), checks the regional forecast cache and error handling, and checks the simulator is deterministic by seed, plausible, seasonal and labelled as simulated.
 - `scheduler.test.js` covers the best-window search: the saving against starting now, the deadline, a deadline too soon, ties going to the earliest window, starting mid-period, rounding to half hours, gaps, a deadline past the forecast, greenest windows, and UK days across clock changes.
@@ -234,11 +265,12 @@ npm test
 - `webhooks.test.js` checks the signature against an independent HMAC, verification failures, URL validation, delivery headers, retries with backoff, giving up, and both trigger rules firing once.
 - `push.test.js` covers VAPID key storage, subscribe, test send and unsubscribe, removal of expired subscriptions, and a reminder pushed when a job's slot starts.
 - `socket.test.js` runs real Socket.IO clients: the initial overview, region rooms getting only their region, no broadcast for an unchanged poll, notifications reaching only their workspace, and delivery-log updates.
-- `engine.test.js`, `history.test.js`, `store.test.js` and `demo.test.js` cover alerts and webhooks firing end to end, a job moved by a forecast change, history summaries and CSV, the store interface, and the demo seed.
+- `engine.test.js`, `history.test.js`, `store.test.js` and `demo.test.js` cover alerts and webhooks firing end to end, a job moved by a forecast change, history summaries and CSV, the store interface (types, atomic delivery claims, key hashes, merged upserts, engine choice and SSL options), and the demo seed.
+- `postgres.test.js` holds the Postgres-only concurrency, migration and parity tests (skipped without `PG_TEST_URL`).
 
 ## Deploy
 
-The repo includes a `render.yaml` blueprint for Render's free web service, which supports WebSockets. Create a Blueprint from this repo; it builds with `npm ci && npm run build`, starts with `npm start` and reads the real Carbon Intensity API (`DATA_SOURCE=uk`). To run the demo instead, set `DEMO` to `1` in the service's environment. The free instance sleeps when idle and has no persistent disk, so workspaces and history reset on restart; attach a disk and point `DATABASE_FILE` at it for real use, and set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (generate them once with `npx web-push generate-vapid-keys`) so push subscriptions survive restarts.
+The repo includes a `render.yaml` blueprint for Render's free web service, which supports WebSockets. Create a Blueprint from this repo; it builds with `npm ci && npm run build`, starts with `npm start` and reads the real Carbon Intensity API (`DATA_SOURCE=uk`). To run the demo instead, set `DEMO` to `1` in the service's environment. The free instance sleeps when idle and has no persistent disk, so with SQLite workspaces and history reset on restart; for real use paste a free Postgres connection string into `DATABASE_URL` in the service's *Environment* tab (see [Storage](#storage)), or attach a disk and point `DATABASE_FILE` at it, and set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (generate them once with `npx web-push generate-vapid-keys`) so push subscriptions survive restarts.
 
 A `Dockerfile` is included for any container host. It builds the client in one stage and runs as a non-root user with a health check on `/api/health`:
 
@@ -246,13 +278,14 @@ A `Dockerfile` is included for any container host. It builds the client in one s
 docker build -t gridpulse .
 docker run -p 3000:3000 -v gridpulse-data:/data gridpulse            # live GB data
 docker run -p 3000:3000 -v gridpulse-data:/data -e DEMO=1 gridpulse  # demo
+docker run -p 3000:3000 -e DATABASE_URL="$DATABASE_URL" gridpulse    # PostgreSQL, URL from your shell, not the image
 ```
 
 Run a single instance: the poller and the live rooms live in one process.
 
 ## Roadmap
 
-- **Postgres storage** behind the same store interface, for hosts without a disk and for more than one instance.
+- **More than one instance**: a Socket.IO adapter (Postgres or Redis) and a leader for the poller, now that the data can live in Postgres.
 - **More grids** through the provider interface, wherever a public, documented carbon-intensity feed exists.
 - **Smart-plug integrations** (Home Assistant, Shelly, Tasmota) that switch a load on when its slot starts, rather than only reminding you.
 - Accounts with shared team workspaces, and marginal-emissions estimates alongside average intensity.

@@ -9,10 +9,8 @@ export function createPushService({ store, webPush = realWebPush, publicKey, pri
     if (publicKey && privateKey) keys = { publicKey, privateKey };
     else {
       keys = await store.getSetting('vapid');
-      if (!keys) {
-        keys = webPush.generateVAPIDKeys();
-        await store.setSetting('vapid', keys);
-      }
+      // First writer wins, so two processes starting together end up with the same keys.
+      if (!keys) keys = await store.setSettingIfAbsent('vapid', webPush.generateVAPIDKeys());
     }
     webPush.setVapidDetails(subject, keys.publicKey, keys.privateKey);
     return keys.publicKey;

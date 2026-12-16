@@ -1,8 +1,8 @@
-import { test } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPoller, fingerprint } from '../server/poller.js';
-import { createSqliteStore } from '../server/store/sqlite.js';
 import { manualClock, quiet, staticProvider } from './helpers.js';
+import { ENGINES } from './engines.js';
 
 const noTimers = { setTimeout: () => null, clearTimeout: () => {} };
 
@@ -80,13 +80,17 @@ test('concurrent ticks share one upstream request', async () => {
   assert.equal(provider.calls.n, 1);
 });
 
-test('each poll stores the current reading for every region', async () => {
-  const store = createSqliteStore(':memory:');
-  const clock = manualClock();
-  const poller = createPoller({ provider: staticProvider((t, id) => 100 + id), store, clock, logger: quiet, timers: noTimers });
-  await poller.tick();
-  assert.equal(await store.countReadings(0), 1);
-  const [r] = await store.getReadings(14, 0, Infinity);
-  assert.equal(r.intensity, 114);
-  await store.close();
-});
+for (const engine of ENGINES) {
+  describe(engine.name, () => {
+    test('each poll stores the current reading for every region', async () => {
+      const store = await engine.createStore();
+      const clock = manualClock();
+      const poller = createPoller({ provider: staticProvider((t, id) => 100 + id), store, clock, logger: quiet, timers: noTimers });
+      await poller.tick();
+      assert.equal(await store.countReadings(0), 1);
+      const [r] = await store.getReadings(14, 0, Infinity);
+      assert.equal(r.intensity, 114);
+      await store.close();
+    });
+  });
+}
